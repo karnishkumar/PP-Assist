@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppassist"
+version = "0.1.0"
+description = "PP-Assist: a privacy-preserving interface between a user and an LLM."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["ppassist*"]
+
+[tool.pytest.ini_options]
+# Docstring examples are executable claims about the API, so they run with the
+# suite; a broken one is a documentation bug that would otherwise go unnoticed.
+testpaths = ["tests", "ppassist", "backend", "eval"]
+addopts = "-ra --strict-markers --doctest-modules"
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["ppassist", "backend", "tests", "scripts", "eval"]
+
+# Third-party packages that ship no type information. Listed individually rather
+# than with a blanket `ignore_missing_imports` so that a genuinely missing
+# first-party import still fails the check.
+[[tool.mypy.overrides]]
+module = [
+    "sklearn.*",
+    "scipy.*",
+    "seaborn.*",
+    "sentence_transformers.*",
+    # Optional training extras (requirements-train.txt). Listed here so
+    # `mypy --strict` passes whether or not they are installed -- the same
+    # treatment sentence_transformers gets, and the reason the model_training
+    # package imports them lazily inside functions.
+    "torch.*",
+    "transformers.*",
+    "datasets.*",
+    "seqeval.*",
+    "tokenizers.*",
+]
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "ANN", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+# The dissertation figure generator is almost entirely display strings drawn on
+# a canvas. Wrapping them at 100 columns would split captions across source
+# lines and make the drawn text harder to proof-read than the code, which is the
+# opposite of what the rule is for. Every other rule still applies.
+"scripts/make_dissertation_figures.py" = ["E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"

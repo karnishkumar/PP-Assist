@@ -1,0 +1,26 @@
+# Line-ending policy. Deliberately NOT `* text=auto`: the committed corpus is
+# byte-identity-checked (CLAUDE.md section 7 pins the md5 of
+# data/synthetic_{train,test}.jsonl, and a test asserts it), so a blanket
+# renormalisation rule could silently invalidate every evaluation in the repo.
+# Only the files whose line endings actually change behaviour are listed.
+
+# Windows launchers. cmd.exe parses a batch file line by line and is documented
+# to misbehave on LF-only input -- labels and `goto` in particular. These two
+# files are simple enough to survive it today, but they are the first thing a
+# Windows user double-clicks, and a ZIP download of this repository preserves
+# whatever endings are in the tree (no checkout filter runs), so the endings are
+# pinned here rather than left to the cloner's core.autocrlf.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# POSIX scripts must keep LF: a CRLF shebang line makes the kernel look for an
+# interpreter whose name ends in a carriage return ("bad interpreter: ^M").
+*.sh text eol=lf
+
+# PowerShell parses LF fine on Windows, so these are marked as text (so git
+# diffs them and normalises to LF in the object store) without forcing CRLF on
+# checkout -- that would rewrite all seven files for no behavioural gain.
+*.ps1 text
+
+# The corpus and the evaluation data are byte-identity-checked; never touch them.
+*.jsonl -text

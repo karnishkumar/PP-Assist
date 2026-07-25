@@ -1,0 +1,47 @@
+# PP-Assist direct dependencies, pinned to the versions verified on
+# Python 3.12.13 / macOS arm64. Transitive dependencies are left to the
+# resolver; run `pip freeze` if a fully locked environment is needed.
+#
+# After installing, download the spaCy model (NOT a pip dependency):
+#     python -m spacy download en_core_web_lg
+# Verified with en_core_web_lg==3.8.0.
+
+# --- API layer ------------------------------------------------------------
+fastapi==0.139.2
+uvicorn==0.51.0
+
+# --- Configuration and data models ---------------------------------------
+pydantic==2.13.4
+pydantic-settings==2.14.2
+python-dotenv==1.2.2
+
+# --- Detection and sanitization ------------------------------------------
+presidio-analyzer==2.2.364
+presidio-anonymizer==2.2.364
+spacy==3.8.14
+faker==40.32.0
+
+# --- LLM providers --------------------------------------------------------
+openai==2.46.0
+httpx==0.28.1
+
+# --- Evaluation and analysis ---------------------------------------------
+pandas==3.0.3
+numpy==2.4.6
+scikit-learn==1.9.0
+# Named explicitly although scikit-learn already requires it: the usability
+# study's paired tests (Shapiro-Wilk, Wilcoxon signed-rank, paired t) import it
+# directly, and a direct dependency belongs in this file rather than being
+# inherited by luck from another package's resolver decision.
+scipy==1.18.0
+matplotlib==3.11.1
+seaborn==0.13.2
+tqdm==4.69.0
+
+# --- Testing and static checks --------------------------------------------
+pytest==9.1.1
+mypy==2.3.0
+ruff==0.15.22
+# Type stubs for pandas, which ships none. Needed only by `mypy --strict`;
+# nothing imports it at runtime.
+pandas-stubs==3.0.3.260530
