@@ -34,8 +34,11 @@ exact span-level ground truth with no ethical exposure — but it bounds what th
 - **The clean band is unusually clean.** Clean templates contain no proper nouns at all, so the
   false-positive rate measured on them is a lower bound: it detects only the most blatant
   over-firing, not borderline cases.
-- **The split is small.** 500 train / 150 test. Per-type figures for the rarer labels rest on a
-  few dozen spans and no confidence intervals have been computed.
+- **The split is small.** 500 train / 150 test. Every headline metric now carries a seeded
+  percentile bootstrap 95 % confidence interval, but the per-type figures for the rarer labels
+  still rest on a few dozen spans and carry none — and an interval obtained by resampling this
+  corpus measures sampling noise *within* it, never the far larger uncertainty that the corpus
+  resembles real input. A resample of template-generated text measures the templates.
 
 `ppassist/data_gen/enron_loader.py` now implements a real-text pipeline over the public Enron
 corpus (with `scripts/build_enron_eval.py`): it can sample, clean and export real emails for hand
@@ -172,7 +175,9 @@ rather than in a footnote.
   faithful to the pipeline's decisions and both cost utility. Making the phrasing
   context-sensitive would require the strategies to read the surrounding text, which they
   deliberately do not; the alternative fix, weakening the generalisation to preserve grammar, was
-  rejected. Phase 10 should measure this rather than the write-up asserting it is minor.
+  rejected. The harness now measures a *lexical* retention proxy (§11), which counts the words a
+  generalisation adds but cannot see that they landed ungrammatically — so this particular cost
+  remains unmeasured, and the write-up must not assert that it is minor.
 - **A surrogate may still name a real person or place.** Reserved ranges exist for email
   (RFC 2606), IP (RFC 1918) and UK telephone numbers (Ofcom's drama ranges), and are used. There
   is no reserved range for personal names, company names or postal addresses, so a generated one
@@ -207,7 +212,10 @@ rather than in a footnote.
   with the canned `MockClient`. The backends are unit-tested against an injected SDK double and an
   `httpx` mock transport, which establishes that error translation, retries and payload shape are
   correct — and establishes nothing at all about a real model's latency, refusal behaviour or
-  answer quality. The first real-provider run is phase 10 and must be reported as such.
+  answer quality. The evaluation harness runs on the mock backend too, deliberately, because a real
+  provider's output is not regenerable (next bullet), so **no reported number in this repository
+  involves a real model**. The application has been driven end to end against a local Ollama model
+  as a wiring check; that is not a measurement and produced no figure.
 - **Determinism stops at the model call.** Detection, scoring, sanitization and re-hydration are
   seeded and reproducible; the model call is not. `temperature=0` and Ollama's `options.seed`
   narrow the variance, but hosted models are re-routed and re-versioned behind a name and no
@@ -217,10 +225,15 @@ rather than in a footnote.
   outgoing text for the text of *detected* spans. A sensitive value nothing detected passes it
   silently, so the check bounds a known failure mode (an undetected repeat of a flagged value) and
   is not a guarantee about the outgoing text. It inherits §5's recall gaps entirely.
-- **The refusal rate is 0/150 on the corpus and that is not evidence.** The templates rarely
-  repeat a value, and the check fires only on a repeat. Real prompts repeat names constantly. The
-  operational cost of `block_on_leak=True` is therefore unmeasured, and a deployment should treat
-  the zero as an artifact of the corpus rather than as a property of the feature.
+- **The refusal rate is 1/150 on the corpus, which is barely more evidence than the 0/150 it
+  replaced.** The templates rarely repeat a value, and the check fires only on a repeat. Real
+  prompts repeat names constantly. The operational cost of `block_on_leak=True` is therefore
+  unmeasured, and a deployment should treat the count as an artifact of the corpus rather than as a
+  property of the feature. The single refusal arrived with merge truncation (§11): a truncated span
+  carries a *shorter* string, and a shorter string recurs unflagged more often, so recovering
+  characters has a second-order cost — one more query on which the sanitizer notices a residual
+  value and refuses. That is the safe direction to fail, but it is a real consequence rather than a
+  free win, and this corpus can only just detect it.
 - **`DEFAULT_SYSTEM_PROMPT` is an untested guess.** It asks the model to answer around
   placeholders instead of asking for the real values, which is a plausible way to keep a
   successful sanitization from reading as a utility failure. Whether it helps, by how much, or
@@ -368,21 +381,61 @@ establish. The limitations that bind hardest:
   backend it also excludes any model call. §11's `benchmark_pipeline.py` remains the reference for
   stage timings, and end-to-end latency through a *real* provider has still not been measured.
 - **The failure taxonomy's mechanisms are real; its proportions are a property of this corpus.**
-  `error_analysis` assigns every error by a mechanical rule over observable evidence (§14, `CLAUDE.md`
-  §23), so the classification is auditable and reproducible rather than a researcher's reading of a
+  `error_analysis` assigns every error by a mechanical rule over observable evidence (`CLAUDE.md`
+  §14 and §23), so the classification is auditable and reproducible rather than a researcher's reading of a
   list. But the *shares* would move sharply on real text: `ambiguous_common_noun` is
   under-represented because Faker templates are well capitalised, `relational_reference` reads zero
   because the generator writes only direct mentions, and `pattern_miss` reads zero because Faker's
   values are uniformly well formed — a statement about the corpus, not about the pattern layer's
   real-world coverage. Report the taxonomy as *what kinds of failure exist and which layer owns
   each*, not as a frequency distribution that would survive a change of corpus.
-- **One defect the analysis found is known and deliberately unfixed.** `lost_in_merge` reads 1:
-  Presidio finds an organisation, over-extends the span across a validated identifier, and
-  `merge_spans` — correctly preferring the identifier — discards the losing span *whole* rather than
-  trimming it to its non-overlapping remainder, so the organisation is lost. The fix is local to
-  `merge.py` and costs no detection capability, but it moves a committed number, and n=1 on
-  synthetic text is thin evidence for changing the engine's most safety-critical arbitration rule.
-  It is recorded rather than quietly patched.
+- **One defect the analysis found was repaired, and the repair is itself the limitation worth
+  reporting.** `lost_in_merge` originally read 1: Presidio found an organisation, over-extended the
+  span across a validated identifier, and `merge_spans` — correctly preferring the identifier —
+  discarded the losing span *whole* rather than trimming it to its non-overlapping remainder, so the
+  organisation was lost. The fix is local to `merge.py`, leaves the arbitration rule itself
+  untouched, and the mode now reads zero (the row is kept precisely so the zero can be read). What
+  makes this a limitation rather than a tidy result is the *direction* of the trade: strict
+  detection F1 fell and false positives rose while whole-value disclosure also fell, because strict
+  span matching scores a recovered span with approximate edges as an error even though the sanitizer
+  removed the value from the outgoing text. Detection F1 is therefore not merely an imperfect proxy
+  for privacy — it can move against it. Quote §10's coverage and leakage figures for a privacy
+  claim, not F1. The numbers are in `CLAUDE.md` §8, §10 and §23.
+- **The baseline comparison is "our stack versus these baselines *on synthetic text*", and the
+  best-scoring condition is the least trustworthy.** The five conditions (`CLAUDE.md` §19) are real,
+  swappable and measured on the same split, but the full stack's near-perfect figures come from a
+  learned layer trained on the distribution it is scored on — template memorisation, §14 below.
+  Two further asymmetries must travel with the table: the trained condition reads a git-ignored,
+  machine-specific checkpoint, so those rows are *not* reproducible from a clean checkout while the
+  rest are, and the semantic layer is inactive in every offline run, so its slot contributes exactly
+  zero rather than an untested amount. No single column ranks the conditions — the ablation shows
+  adding statistical NER raises recall while *lowering* precision — so a one-number verdict would
+  hide the trade the multi-layer design exists to make.
+- **The adversarial suite establishes which layer each attack breaks, not how robust the system
+  is.** The finding that structure attacks fall on the deterministic layer and content attacks on
+  the NER/learned layers is mechanistic and follows from how each layer works, so it should survive
+  a change of corpus (`CLAUDE.md` §20). The absolute degradations should not: they are measured on
+  synthetic text, and a real adversary is not limited to seven scripted transforms. Two rows are
+  understated *by construction* — the layer that could answer a relational reference is the semantic
+  one, which is inactive offline, and the learned layer saw no relational or homoglyph text in
+  training — so the suite is a lower bound there, and the relational case remains the project's
+  clearest unsettled argument rather than a measured defeat.
+- **A calibrated meter can be calibrated to the wrong thing.** Calibration (`CLAUDE.md` §21) is
+  measured against gold risk, and every weight on both sides is a researcher-assigned prior (§2).
+  Perfect calibration against a mis-specified rubric would look identical to perfect calibration
+  against a correct one, and no number in the module would notice the difference. The genuinely
+  usable part of the result is *where* the error sits — the meter is most trustworthy at the top of
+  the dial and least trustworthy in the middle band, where a user is deciding whether to worry —
+  and that is a statement about this rubric's reproduction, not about real privacy risk.
+- **The privacy axis of the Pareto frontier is blind to inferential disclosure.** It measures
+  whole-value leakage, so a strategy that replaces a diagnosis with "a medical condition", or that
+  perturbs an amount while preserving its magnitude, scores as having removed the value entirely.
+  Real residual information survives both. This is why the four full-coverage policies tie exactly:
+  on this axis privacy is set by *coverage*, not by strategy, and the strategy sweep moves the
+  utility proxy alone. It also means the ranking *within* the tied cluster rests on a lexical
+  difference whose intervals overlap and must never be quoted as one policy beating another. The
+  recommended operating point is a stated rule (nearest the ideal corner) applied to two proxies —
+  a defensible choice, not a claim of optimality — and `DEFAULT_POLICY` is untouched by it.
 
 ## 12. What has not been built yet
 
@@ -477,7 +530,7 @@ default. When it is used, these caveats bind and belong in the write-up:
   split. That is *template memorisation* on a corpus the project itself generated, and it is exactly
   the risk the Enron real-text pipeline (§1) exists to let a future study measure. It is **not**
   evidence of real-world
-  detection, and it must never be quoted as "the trained model beats Presidio (0.997 vs 0.803)":
+  detection, and it must never be quoted as "the trained model beats Presidio (0.997 vs 0.799)":
   the two numbers are not commensurable (entity-level seqeval on the model alone versus span-IoU
   through the full merged engine), and both are on synthetic data.
 - **The synthetic→real generalisation gap is unmeasured, not estimated.** There is no annotated

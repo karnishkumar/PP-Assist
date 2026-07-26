@@ -132,20 +132,34 @@ Each target is a thin wrapper; the equivalent raw commands are in the sections t
 
 ## Status
 
-All fourteen build phases complete: scaffold, seeded synthetic corpus with a gold risk rubric, the
-multi-layer detection engine, privacy-risk scoring, reformulation with local re-hydration,
-provider-agnostic LLM clients, end-to-end pipeline orchestration, the SQLite logging store, the
-FastAPI backend, the React interface, the evaluation harness, usability-study instrumentation
-(an anonymous, GDPR-minded consent gate, per-participant logging, CSV export, withdrawal, and an
-analysis script), a finalization pass (a `Makefile`, a one-command test gate, and a pinned
-end-to-end reproducibility contract), an optional **custom detection model** — a fine-tuned
+All twenty-one build phases (0–20) complete: scaffold, seeded synthetic corpus with a gold risk
+rubric, the multi-layer detection engine, privacy-risk scoring, reformulation with local
+re-hydration, provider-agnostic LLM clients, end-to-end pipeline orchestration, the SQLite logging
+store, the FastAPI backend, the React interface, the evaluation harness, usability-study
+instrumentation (an anonymous, GDPR-minded consent gate, per-participant logging, CSV export,
+withdrawal, and an analysis script), a finalization pass (a `Makefile`, a one-command test gate, and
+a pinned end-to-end reproducibility contract), an optional **custom detection model** — a fine-tuned
 token classifier for the sensitive-span categories rules and off-the-shelf NER miss — and an
 optional **real-text (Enron) evaluation pipeline** that builds a hand-annotatable set so detection
-can be measured beyond synthetic text. See the build-phase checklist in [CLAUDE.md](CLAUDE.md) for
-what lands when, §8–§11 there for the measured baselines, §12 for the store and the API, §13 for
-the interface, §14 for the evaluation harness, §15 for the study instrumentation, §17 for the
-trained detector, and §18 for the real-text pipeline. **No usability study has been run and no
-real-text evaluation set has been annotated** — both are instruments for future work, not results.
+can be measured beyond synthetic text.
+
+Phases 15–19 are the evaluation work that turns an improvement claim into a defensible one:
+**baselines and ablations** (five swappable conditions from no protection to the full stack, each
+layer's marginal contribution, every figure with a bootstrap 95% confidence interval),
+**adversarial robustness** (F1 degradation under seven obfuscation attacks, per layer),
+**calibration and the privacy–utility frontier**, **mixed-methods study analysis** (paired
+within-subject statistics and a thematic-coding helper), and a **systematic error analysis** that
+sorts every detection mistake into a mechanical failure taxonomy. Phase 20 is the one phase whose
+purpose was to *fix* something a previous phase measured: the taxonomy surfaced a real defect in
+the engine's overlap resolution, the fix was written against that mechanism, and **every affected
+number was re-measured and re-reported including the two that got worse**.
+
+See the build-phase checklist in [CLAUDE.md](CLAUDE.md) for what lands when, §8–§11 there for the
+measured baselines, §12 for the store and the API, §13 for the interface, §14 for the evaluation
+harness, §15 for the study instrumentation, §17 for the trained detector, §18 for the real-text
+pipeline, §19–§21 for the baselines, adversarial suite and calibration, §22 for the study analysis,
+and §23 for the error taxonomy. **No usability study has been run and no real-text evaluation set
+has been annotated** — both are instruments for future work, not results.
 
 ### Custom detection model (optional)
 
@@ -611,6 +625,10 @@ headline points:
 
 ## Notes
 
-- The checkout path contains spaces (`LLM master project`). Quote paths in shell commands.
-- Version-controlled with git on branch `main`. No remote is configured yet; add one with
-  `git remote add origin <url>` when you are ready to back the work up.
+- Version-controlled with git on branch `main`, with `origin` pointing at the project's GitHub
+  repository. The published history is a **single commit**, not one commit per build phase, so the
+  phase-by-phase account of what landed when is the checklist in [CLAUDE.md](CLAUDE.md) §5 rather
+  than `git log`.
+- Quote paths in shell commands. The checkout no longer lives under a directory with a space in its
+  name, but the launchers still quote defensively and a checkout placed somewhere that does (a user
+  folder with a space, for instance) will otherwise break.

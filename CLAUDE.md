@@ -362,15 +362,28 @@ Progress checklist. Update as phases complete.
 
 ## 6. Environment notes
 
-- Repository path contains spaces (`/Users/heaven/Downloads/LLM master project`) — quote paths in
-  shell commands.
-- The venv lives at `.venv/` and is built on Python 3.12.13 (installed via `uv`; the system
-  Python 3.14 is too new for the spaCy/Presidio wheel set).
-- Git repository initialised on branch `main`; no remote configured yet. Phase 0 is commit
-  `53fa8e9`. Commit at the end of each phase so the build history forms part of the artifact.
+- **The project was developed on macOS and now runs on Windows; both are supported.** The corpus
+  regenerates byte-for-byte on each — §7's date-of-birth facts (the wall clock *and* the host
+  removed from the generator) are what guarantee that, and the md5s there hold on both. The
+  original macOS checkout sat under a directory containing spaces, which is why the launchers quote
+  defensively; keep quoting paths regardless, since a Windows checkout can just as easily land
+  under one.
+- The venv lives at `.venv/`. On this machine it is **Python 3.12.10** on Windows; the macOS venv
+  was 3.12.13 via `uv`. The supported window is 3.11–3.13 — 3.14 is too new for the spaCy/Presidio
+  wheel set (§16 records how that bound was verified against PyPI rather than assumed).
+- **Run tests with `.venv\Scripts\python.exe -m pytest` on Windows, `.venv/bin/python -m pytest`
+  elsewhere** (or activate the venv first). The `Makefile` picks the right one from `$(OS)`. The
+  full gate is `.\scripts\test.ps1` on Windows and `./scripts/test.sh` (or `make test`) elsewhere —
+  neither `make` nor `bash` is installed on Windows by default, so the `.ps1` mirrors are the
+  supported path there rather than a convenience.
+- **Git: branch `main`, remote `origin` at `https://github.com/karnishkumar/PP-Assist.git`.** The
+  history was reset and is now a **single commit**, so the per-phase commits the original plan
+  called for no longer exist — `53fa8e9` (phase 0) and everything after it are gone. **§5's
+  checklist is therefore the only record of what landed when**, which raises its importance rather
+  than lowering it: do not send a future session to `git log` for the build history, and keep the
+  checklist current when a phase completes.
 - `.claude/settings.local.json` is machine-local and git-ignored in-repo, so the exclusion does
   not depend on a developer's global gitignore.
-- Run tests with `.venv/bin/python -m pytest` (or activate the venv first).
 
 ---
 
@@ -1474,7 +1487,8 @@ also cover the optional training libs (`torch`/`transformers`/`datasets`/`seqeva
 so `mypy --strict` passes whether or not `requirements-train.txt` is installed — the same treatment
 `sentence_transformers` gets, and `scipy` (pinned 1.18.0, and named in `requirements.txt` as a direct
 dependency although scikit-learn already required it — the study's paired tests import it). Python
-suite: **767 tests** (`.venv/bin/python -m pytest`) — 754 at phase 19, plus 2 for the
+suite: **767 tests** (`.venv/bin/python -m pytest`, or `.venv\Scripts\python.exe -m pytest` on
+Windows — §6) — 754 at phase 19, plus 2 for the
 `CrossOriginGuard` CSRF hardening added in a later security-audit pass (§12), plus 11 for the
 phase-20 merge truncation (10 unit tests and a doctest on `_truncate_to_remainder`); the four
 `test_model_training.py` cases that need the training extras `importorskip` and skip cleanly on a
