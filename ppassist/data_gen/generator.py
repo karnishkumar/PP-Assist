@@ -237,7 +237,7 @@ DOB_REFERENCE_DATE = date(2026, 7, 22)
 Faker's ``date_of_birth`` anchors its age window to ``datetime.now()``, so with
 the seed fixed the *age* is reproducible but the *absolute* date of birth drifts
 by one day for every day that passes -- which broke the corpus's byte-for-byte
-reproducibility (``CLAUDE.md`` rule 4) once the clock moved past the build date.
+reproducibility (``CHANGELOG.md`` rule 4) once the clock moved past the build date.
 Anchoring to a constant removes the wall clock from the generator entirely.
 
 The value is the date the committed corpus was first built, chosen so the fix

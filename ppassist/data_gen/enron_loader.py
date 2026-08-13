@@ -38,7 +38,7 @@ Where the detector lives (module-boundary note)
 -----------------------------------------------
 ``ppassist.data_gen`` must not import ``ppassist.detection`` or
 ``ppassist.scoring`` -- ground truth derived from the detector under test would
-be circular (see ``CLAUDE.md`` §2). The candidate pre-fill therefore takes an
+be circular (see ``CHANGELOG.md`` §2). The candidate pre-fill therefore takes an
 injected ``candidate_provider`` callable rather than importing a detector here;
 :mod:`scripts.build_enron_eval` supplies one backed by :func:`ppassist.detection.detect`.
 Candidates are not ground truth, but keeping the boundary clean keeps the whole

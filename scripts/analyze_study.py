@@ -118,7 +118,7 @@ DEFAULT_QUAL_DIR = Path("data/study_qualitative")
 
 #: Printed above every report, and copied into the synthesis file, so a number
 #: cannot travel without it. The same redundancy argument as the mock backend's
-#: five markers (``CLAUDE.md`` §13): a banner at the top of a session does not
+#: five markers (``CHANGELOG.md`` §13): a banner at the top of a session does not
 #: follow a table into a document.
 INSTRUMENT_WARNING = (
     "Instrumentation only -- no usability study has been run. Numbers below "
@@ -788,7 +788,7 @@ def build_results(
         ),
         (
             "telemetry definitions (a revision, an accepted suggestion, time on task) "
-            "are study-design choices, not measured constants; see CLAUDE.md section 15."
+            "are study-design choices, not measured constants; see CHANGELOG.md section 15."
         ),
     ]
     if qualitative is not None and not qualitative.kappas:

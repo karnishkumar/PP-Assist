@@ -1,5 +1,5 @@
 # Line-ending policy. Deliberately NOT `* text=auto`: the committed corpus is
-# byte-identity-checked (CLAUDE.md section 7 pins the md5 of
+# byte-identity-checked (CHANGELOG.md section 7 pins the md5 of
 # data/synthetic_{train,test}.jsonl, and a test asserts it), so a blanket
 # renormalisation rule could silently invalidate every evaluation in the repo.
 # Only the files whose line endings actually change behaviour are listed.

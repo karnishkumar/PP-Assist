@@ -3,7 +3,7 @@
 A second :class:`~pydantic_settings.BaseSettings` class, reading the same
 ``.env`` as :mod:`ppassist.config`, and the split is deliberate.
 
-``CLAUDE.md`` §2 forbids reading ``os.environ`` outside a settings module; this
+``CHANGELOG.md`` §2 forbids reading ``os.environ`` outside a settings module; this
 is a settings module, so the rule holds. What it also says is that dependencies
 flow ``backend`` -> ``ppassist`` and never the reverse, and a list of allowed
 browser origins sitting in :class:`ppassist.config.Settings` would make the

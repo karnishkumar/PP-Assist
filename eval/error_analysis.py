@@ -323,7 +323,7 @@ class FailureInstance:
         to cover this type, or :data:`NO_LAYER` when none does.
     on_clean_text
         Whether the query carried no gold spans at all. Kept as its own column so
-        the clean-text false-positive count of ``CLAUDE.md`` §8 is recoverable
+        the clean-text false-positive count of ``CHANGELOG.md`` §8 is recoverable
         from this file whatever mode the row landed in.
     found_by
         Layers whose own unmerged output matched this gold span, on a miss; empty
@@ -525,7 +525,7 @@ def _gold_vocabulary(examples: Sequence[Example]) -> frozenset[str]:
     Read from the split rather than imported from
     :mod:`ppassist.data_gen.risk_rubric`: the harness measures against the
     committed file, and importing the generator would make the yardstick depend
-    on the thing that produced it (``CLAUDE.md`` §2).
+    on the thing that produced it (``CHANGELOG.md`` §2).
     """
     return frozenset(value.entity_type for example in examples for value in example.gold)
 

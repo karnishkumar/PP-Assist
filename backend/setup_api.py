@@ -8,7 +8,7 @@ the steps ``scripts/setup_ollama.sh`` performs, driven from the page instead.
 
 Why this is a separate module, and separate from the pipeline
 -------------------------------------------------------------
-``CLAUDE.md`` keeps :mod:`backend.app` a thin adapter over the measured core, so
+``CHANGELOG.md`` keeps :mod:`backend.app` a thin adapter over the measured core, so
 this server-ops concern -- managing a daemon, writing a config line -- lives on
 its own rather than swelling the file that also serves ``/query``. None of these
 routes calls a provider, runs the pipeline or writes a logged interaction row.

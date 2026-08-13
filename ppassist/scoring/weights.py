@@ -12,7 +12,7 @@ Relationship to the gold rubric
 synthetic example. This module defines the weights the **predicted** score uses.
 The two are deliberately separate implementations of the same calibration:
 importing the rubric here would make phase 10 compare the scorer against itself,
-and the module boundary in ``CLAUDE.md`` forbids it in both directions.
+and the module boundary in ``CHANGELOG.md`` forbids it in both directions.
 
 Separate implementations can silently drift, so the correspondence is pinned by
 a test rather than trusted. ``tests/test_scoring.py`` asserts that the shared

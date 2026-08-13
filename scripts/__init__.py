@@ -1,7 +1,7 @@
 """Command-line entry points and the analysis logic they are thin wrappers over.
 
 Most files here are scripts in the usual sense -- benchmarks that regenerate a
-table in ``CLAUDE.md``, a launcher, the Enron evaluation builder. Two are not:
+table in ``CHANGELOG.md``, a launcher, the Enron evaluation builder. Two are not:
 :mod:`scripts.study_stats` and :mod:`scripts.thematic` hold the usability study's
 statistics and thematic-coding logic, which are imported by
 :mod:`scripts.analyze_study` and unit-tested directly.

@@ -37,7 +37,7 @@ The benchmark scripts came first, one per build phase, and print to a terminal.
 This package supersedes them for reporting: it writes machine-readable output,
 adds the metrics they lack (a threshold-based match, a confusion matrix, error
 listings, utility) and puts every figure under one seed. They are kept because
-they are what §8-§11 of ``CLAUDE.md`` were measured with, and because two
+they are what §8-§11 of ``CHANGELOG.md`` were measured with, and because two
 independent implementations agreeing is worth more than one implementation
 asserting. :mod:`eval.detection_eval` deliberately reports an exact-match row so
 that agreement is checkable rather than assumed.

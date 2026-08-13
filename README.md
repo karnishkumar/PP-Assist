@@ -97,7 +97,7 @@ a provider, logged remotely, or returned by any endpoint), and **only `sanitized
 the network** to an LLM. The two documented exceptions — semantic detection and LLM rewriting,
 which must read the raw query — are off unless `ALLOW_RAW_QUERY_TO_PROVIDER=true`; see
 [docs/limitations.md](docs/limitations.md) §4. Module responsibilities are spelled out in full in
-[CLAUDE.md](CLAUDE.md) §2.
+[CHANGELOG.md](CHANGELOG.md) §2.
 
 ### Common tasks (`make`)
 
@@ -154,7 +154,7 @@ purpose was to *fix* something a previous phase measured: the taxonomy surfaced 
 the engine's overlap resolution, the fix was written against that mechanism, and **every affected
 number was re-measured and re-reported including the two that got worse**.
 
-See the build-phase checklist in [CLAUDE.md](CLAUDE.md) for what lands when, §8–§11 there for the
+See the build-phase checklist in [CHANGELOG.md](CHANGELOG.md) for what lands when, §8–§11 there for the
 measured baselines, §12 for the store and the API, §13 for the interface, §14 for the evaluation
 harness, §15 for the study instrumentation, §17 for the trained detector, §18 for the real-text
 pipeline, §19–§21 for the baselines, adversarial suite and calibration, §22 for the study analysis,
@@ -184,7 +184,7 @@ the trained spans are merged with the deterministic and Presidio layers, which s
 model where they hold validated evidence. The **synthetic→real generalisation gap is left
 unmeasured** — the real-text (Enron) pipeline that would close it now exists (see below) but no
 human has annotated a set, so `evaluate_model` reports the gap as future work rather than inventing
-a number. See [CLAUDE.md](CLAUDE.md) §17 and [docs/limitations.md](docs/limitations.md).
+a number. See [CHANGELOG.md](CHANGELOG.md) §17 and [docs/limitations.md](docs/limitations.md).
 
 ### Real-text evaluation pipeline (optional)
 
@@ -207,7 +207,7 @@ The gold file loads through `eval.corpus.load_split` unchanged. **No annotation 
 template's human `spans` are empty and candidate suggestions are kept separate and never trusted, so
 until a human annotates the subset the gap stays honestly unmeasured. Every Enron-derived file is
 real personal correspondence — git-ignored, evaluation-only and local. See
-[CLAUDE.md](CLAUDE.md) §18.
+[CHANGELOG.md](CHANGELOG.md) §18.
 
 The whole harness regenerates every reported number from a clean checkout:
 
@@ -250,7 +250,7 @@ Presidio, B3 the ensemble without the trained model, B4 the full system — and 
 what each detection layer *adds* (paired intervals) and what the risk-score co-occurrence multiplier
 is worth. B4 needs the (git-ignored) trained model on disk; without one it is reported unavailable
 rather than skipped or invented. B3 reproduces the committed engine's numbers by construction, which
-is the cross-check. Every figure is on synthetic text — see [CLAUDE.md](CLAUDE.md) §19.
+is the cross-check. Every figure is on synthetic text — see [CHANGELOG.md](CHANGELOG.md) §19.
 
 `adversarial` stress-tests detection: it rewrites each labelled query into a human-readable but
 harder-to-detect twin — spaced/punctuated numbers, leetspeak, Unicode homoglyphs, entities split
@@ -259,7 +259,7 @@ every gold offset valid, then reports the F1 degradation of each condition per a
 heatmap, with a generated notes file. The finding is that different attacks break different layers
 (structure attacks hit the regex, content attacks hit the NER/learned layers), and that the one attack
 no offline layer survives — relational references — is exactly the case only a semantic reader could
-handle. Every figure is on synthetic text — see [CLAUDE.md](CLAUDE.md) §20.
+handle. Every figure is on synthetic text — see [CHANGELOG.md](CHANGELOG.md) §20.
 
 The older per-phase benchmark scripts print the same detection/scoring/leakage figures to a
 terminal and are kept as an independent cross-check — the harness reproduces §8's and §11's numbers
@@ -627,7 +627,7 @@ headline points:
 
 - Version-controlled with git on branch `main`, with `origin` pointing at the project's GitHub
   repository. The published history is a **single commit**, not one commit per build phase, so the
-  phase-by-phase account of what landed when is the checklist in [CLAUDE.md](CLAUDE.md) §5 rather
+  phase-by-phase account of what landed when is the checklist in [CHANGELOG.md](CHANGELOG.md) §5 rather
   than `git log`.
 - Quote paths in shell commands. The checkout no longer lives under a directory with a space in its
   name, but the launchers still quote defensively and a checkout placed somewhere that does (a user

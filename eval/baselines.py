@@ -24,7 +24,7 @@ The five conditions, and why each is here
     claim is measured against.
 ``B3`` -- Our ensemble without the trained model
     ``pattern`` + ``address`` + ``presidio`` + the optional ``semantic`` layer.
-    This is the committed engine of ``CLAUDE.md`` §8, so B3's detection numbers
+    This is the committed engine of ``CHANGELOG.md`` §8, so B3's detection numbers
     are expected to reproduce that section -- a cross-check, not a coincidence.
 ``B4`` -- Our full system with the trained model
     B3 plus the fine-tuned token classifier of :mod:`ppassist.model_training`.
@@ -294,7 +294,7 @@ CONDITIONS: tuple[Condition, ...] = (
         privacy_on=True,
         layers=("pattern", "address", "presidio", "semantic"),
         requires=(),
-        note="committed engine (CLAUDE.md §8); semantic off unless the gate is open",
+        note="committed engine (CHANGELOG.md §8); semantic off unless the gate is open",
     ),
     Condition(
         key="B4",

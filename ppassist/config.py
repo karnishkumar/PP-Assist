@@ -59,7 +59,7 @@ class DetectorMode(StrEnum):
     PRESIDIO
         ``pattern`` + ``address`` + the off-the-shelf Presidio/spaCy layer. This
         is the **default**, and it reproduces the engine every benchmark in
-        ``CLAUDE.md`` §8-§14 was measured against, so selecting it changes
+        ``CHANGELOG.md`` §8-§14 was measured against, so selecting it changes
         nothing.
     TRAINED
         ``pattern`` + ``address`` + the fine-tuned token classifier from

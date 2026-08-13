@@ -1,7 +1,7 @@
 """The reproducibility contract, in one place a write-up can cite.
 
 Determinism is a headline requirement of this artifact: two runs with the same
-configuration and input must produce identical output (``CLAUDE.md`` rule 4). The
+configuration and input must produce identical output (``CHANGELOG.md`` rule 4). The
 individual units already pin their own determinism -- the generator reproduces a
 corpus for a seed (``test_data_gen``), the scorer is invariant under span order
 (``test_scoring``), the sanitizer round-trips (``test_reformulation``), and the

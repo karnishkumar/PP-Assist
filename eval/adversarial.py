@@ -86,7 +86,7 @@ __all__ = [
 
 # Gold labels are the closed corpus vocabulary. They are written as literals here
 # rather than imported from ``ppassist.data_gen`` on purpose: the harness must not
-# depend on the generator (CLAUDE.md §2), so the yardstick stays independent of the
+# depend on the generator (CHANGELOG.md §2), so the yardstick stays independent of the
 # thing that made it. The strings must match the enum values exactly.
 _PERSON = "PERSON"
 _ORG = "ORG"

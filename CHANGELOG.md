@@ -1,7 +1,7 @@
-# CLAUDE.md — PP-Assist
+# CHANGELOG.md — PP-Assist
 
 Living context and spec for this repository. Update it whenever a build phase completes or a
-design decision changes, so a future session can resume without re-reading everything.
+design decision changes, so anyone picking the project up can resume without re-reading everything.
 
 ---
 
@@ -377,11 +377,11 @@ Progress checklist. Update as phases complete.
   neither `make` nor `bash` is installed on Windows by default, so the `.ps1` mirrors are the
   supported path there rather than a convenience.
 - **Git: branch `main`, remote `origin` at `https://github.com/karnishkumar/PP-Assist.git`.** The
-  history was reset and is now a **single commit**, so the per-phase commits the original plan
-  called for no longer exist — `53fa8e9` (phase 0) and everything after it are gone. **§5's
-  checklist is therefore the only record of what landed when**, which raises its importance rather
-  than lowering it: do not send a future session to `git log` for the build history, and keep the
-  checklist current when a phase completes.
+  history was reset, so the per-phase commits the original plan called for no longer exist —
+  `53fa8e9` (phase 0) and everything after it are gone, and the commits that exist now postdate the
+  build rather than tracing it. **§5's checklist is therefore the only record of what landed when**,
+  which raises its importance rather than lowering it: do not read `git log` as the build history,
+  and keep the checklist current when a phase completes.
 - `.claude/settings.local.json` is machine-local and git-ignored in-repo, so the exclusion does
   not depend on a developer's global gitignore.
 
@@ -406,7 +406,7 @@ spans in train, all 13 entity types present, exactly 15.0% clean, gold risk mean
 
 One JSON object per line: `{"id", "text", "spans": [{"start","end","entity_type","value"}], "gold_risk"}`.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **Offsets are computed during template assembly, never searched for.** Using `str.find` would
   mislabel any repeated value. `SyntheticExample` enforces `text[start:end] == value` as a
@@ -516,7 +516,7 @@ Per type, strict recall is 1.000 for every checksum-validated identifier (EMAIL,
 IBAN, IP_ADDRESS, PASSPORT, CREDIT_CARD, FINANCIAL_AMOUNT) and 1.000 for ADDRESS, then 0.920
 PHONE, 0.826 DATE_OF_BIRTH, 0.735 PERSON, 0.467 ORG, **0.000 MEDICAL_CONDITION**.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The multi-layer design is justified by measurement, not assertion.** The full engine's F1
   (0.799) beats every single layer and the no-address ablation (0.700). Pattern-only precision is
@@ -650,7 +650,7 @@ Spearman 0.914 / agreement 0.833 at a −4.38 bias, and before merge truncation 
 read MAE 4.49 / RMSE 10.80 / agreement 0.873 at a −2.43 bias. Both improvements are detection
 improvements read through an unchanged scorer — no weight has ever been touched.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The scorer reproduces the gold rubric exactly on gold spans** — 0.00 error over all 650
   corpus examples, pinned by `test_scoring_gold_spans_reproduces_gold_risk`. This is the point of
@@ -757,7 +757,7 @@ estimated.** Before merge truncation (§8, phase 20) the end-to-end row read 21 
 289 fully covered (0.853) with `ORG` 3 of 30: recovering the organisation that overlap resolution
 had discarded is a value removed from the wire, which is the form this fix takes here.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The sanitizer is exact given correct spans** — 0 of 339 gold values survive, every gold span
   fully covered, over the test split, and a test asserts the same over all 650 corpus examples.
@@ -897,7 +897,7 @@ decimal places.
 **No utility is measured and none can be from this script.** The backend is canned, so the `llm`
 column is a string operation and the answers are not answers. Utility is phase 10.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The pipeline is the only place the boundary is enforced, and the clients deliberately do not
   try.** A client sees a string; it has no spans and no mapping, so a client that guessed whether
@@ -1044,7 +1044,7 @@ Entry points: `LogStore(path=None, raw_query_mode=None)` in `ppassist/logging_st
 | `GET /session/{id}` | no | no |
 | `DELETE /session/{id}` | no | deletes |
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The store has no `mapping` column and no `display_response` column, and the absence is
   structural rather than a rule to remember.** `record()` is handed a whole `PipelineResult`,
@@ -1154,7 +1154,7 @@ Entry points: `LogStore(path=None, raw_query_mode=None)` in `ppassist/logging_st
 - **The 500 handler returns no detail at all.** The stack trace goes to this machine's log, where
   the query already is. An error *body* is the last place a raw query could escape into a browser
   console, a bug report or an aggregator, having survived every stage meant to stop it.
-- **`backend/settings.py` is a second settings class on purpose.** `CLAUDE.md` §2 forbids reading
+- **`backend/settings.py` is a second settings class on purpose.** `CHANGELOG.md` §2 forbids reading
   `os.environ` outside a settings module, which this is; what it also says is that dependencies
   flow `backend` → `ppassist`. The practical line: settings in `ppassist/config.py` change results
   and are recorded on every logged row by `run_metadata()`; these decide who may talk to the server
@@ -1195,7 +1195,7 @@ turns on `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` as well as 
 Three requests, and only one of them can send anything: `/analyze` on a 400 ms typing pause,
 `/reformulate` for the preview, `/query` on an explicit click.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **A policy is keyed by entity *type*, not by span, and the interface says so rather than
   hiding it.** The brief asked for per-span chips; `sanitize(text, detection, policy)` takes a
@@ -1339,7 +1339,7 @@ that is the point of computing them a second way. A difference would have been a
 the two implementations, which is why the exact-match row exists at all. **These are measured, not
 estimated.**
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The harness reads the corpus *file*, never `data_gen`.** `eval.corpus` parses the committed
   JSONL; it does not import the generator or the rubric. The yardstick must not be the thing that
@@ -1426,7 +1426,7 @@ telemetry in `frontend/`; and `scripts/analyze_study.py`. The purpose is to make
 | `frontend/` | `components/ConsentGate.tsx`, `hooks/useStudy.ts`, `lib/study.ts` (participant id, enrolment, `acceptedSuggestions`, `buildTaskEvent`), and the `App.tsx` wiring. |
 | `scripts/analyze_study.py` | Loads the export or the DB, prints completion rate and per-condition means, writes two figures and a `study_summary.json`. Phase 18 (§22) added the paired statistics, the thematic pass and the `study_results.json` synthesis on top; the descriptive layer described here is unchanged. |
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The study log cannot hold a participant's query in clear text, structurally.** `study_events`
   has no plaintext column; the most it retains is `final_query_sha256`, and only under `hash`. This
@@ -1539,7 +1539,7 @@ code — only launchers. They were written on macOS and were for a long time **n
 **They have now been run on Windows** (Windows 11, Windows PowerShell 5.1 via `setup.bat`'s own
 invocation path, Python 3.12.10, Node 24.16.0), and the first real run found **two defects that a
 PowerShell 7 audit structurally could not see** — both in how 5.1 treats *native* commands, and both
-fixed. A future session must not re-derive them:
+fixed. Neither should be re-derived:
 
 - **Windows PowerShell 5.1 strips embedded double quotes from a native command's arguments.**
   `Get-PythonMinor`'s probe, written `print("%d.%d"%tuple(sys.version_info[:2]))`, reached python as
@@ -1574,8 +1574,8 @@ untouched.
 They have since been **audited under PowerShell 7.6.4 on macOS**: all seven parse clean through
 `[System.Management.Automation.Language.Parser]::ParseFile`, none uses PowerShell-7-only syntax (the
 `.bat` wrappers invoke `powershell`, i.e. Windows PowerShell **5.1**, so a ternary or `??` would break
-the double-click path), and `lib_common.ps1`'s helpers were unit-tested directly. Four facts a future
-session must not re-derive:
+the double-click path), and `lib_common.ps1`'s helpers were unit-tested directly. Four facts not to
+re-derive:
 
 - **`Set-EnvValue` must not use `Set-Content -Encoding ascii`.** It silently rewrote every non-ASCII
   character in `.env` as `?` — switching the provider corrupted unrelated lines. `-Encoding utf8` is
@@ -1719,7 +1719,7 @@ exceptions are `CREDIT_CARD` 0.800 (one miss of three, so recall 0.667) and
 they are entity-level seqeval on the *model alone*, a different measurement from
 the span-IoU harness in §14.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **0.997 is template memorisation, not a real-world advantage, and must never
   be quoted as "trained beats Presidio 0.997 vs 0.799".** The corpus is
@@ -1833,7 +1833,7 @@ human fills `spans` and sets `annotated:true` → `build_enron_eval.py finalize`
 runs `load_annotated` and writes `enron_gold.jsonl` (`{id,text,spans,gold_risk}`)
 → pass that to `--real-eval` (§17) or `load_split` (§14).
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **No annotation is fabricated, structurally.** `build_annotation_template`
   writes `annotated:false` and an **empty** `spans` on every item; the machine's
@@ -1954,7 +1954,7 @@ inactive; B4 needs the gitignored model on disk). **Comparison** — all three a
 
 **These are measured, not estimated** — on synthetic text, with the caveats below.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **B3 and the co-occurrence-on arms are cross-checks by construction, and agreeing is the point.**
   B3's stack *is* the committed §8 engine (semantic inactive), so its F1 **0.875** and leakage
@@ -2068,7 +2068,7 @@ B0 (no detector) is 0.000 throughout by construction. **False-positive probe**, 
 per clean query (23 clean): B1 **+0.000**, B2 +0.652, B3 +0.652, B4 **+1.130**. **These are measured, not
 estimated** — on synthetic text, with the caveats below.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **Structure attacks and content attacks break *different* layers, and this is measured, not
   asserted — the adversarial complement to §19's "the layers fail differently".** Structure attacks
@@ -2185,7 +2185,7 @@ Regenerate with `make eval` (150-query test split, seed 42, TF-IDF, semantic ina
 
 **These are measured, not estimated.**
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The signed calibration gap reproduces §9's bias exactly (−2.34), and that is a cross-check by
   construction.** The population-weighted mean of predicted minus observed is algebraically
@@ -2281,7 +2281,7 @@ Outputs, into `data/study_analysis/`: `study_summary.json` (descriptive, unchang
 repository, and none are generated. Every number these modules can produce today is a transformation
 of rows a developer created; the tests construct every participant, transcript and code inline.
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **The instrument cannot measure per-participant leakage, and that is the privacy guarantee working
   as designed rather than a gap to close.** §15's structural claim is that `study_events` has no
@@ -2450,7 +2450,7 @@ that the taxonomy accounts for every mistake rather than the ones it can explain
 
 By layer, false positives are `presidio` 44 and `pattern` 4. **These are measured, not estimated.**
 
-### Facts a future session must not re-derive
+### Facts not to re-derive
 
 - **Half the false positives are pieces of a real sensitive entity, so precision understates the
   engine in disclosure terms.** `fragment_of_gold` is **23 of 48** (PERSON 20), each one a span
@@ -2483,7 +2483,7 @@ By layer, false positives are `presidio` 44 and `pattern` 4. **These are measure
   boundary as an error. **That asymmetry is itself the finding worth reporting**: a change that
   removes a sensitive value from the wire can lower a strict span metric, so F1 alone is the wrong
   yardstick for a privacy tool — which is why §14 reports leakage bounds and coverage beside it.
-  A future session must not "restore" the old F1 by reverting this.
+  Do not "restore" the old F1 by reverting this.
 - **The coverage map must come from `detect_split_by_layer`, never from the merged pass, and the
   first draft got this wrong.** Reading which layer emits which type off `detect_split` reported
   `EMAIL`, `CREDIT_CARD` and `IBAN` as **presidio-only**, because merge keeps one span per region
@@ -2492,8 +2492,8 @@ By layer, false positives are `presidio` 44 and `pattern` 4. **These are measure
   `lost_in_merge` observable at all. It is also why the report's coverage table lists `URL`, `NRP`,
   `US_BANK_NUMBER` and `US_DRIVER_LICENSE`: an unmerged layer emits more than the engine keeps, and
   seeing what merge suppresses is part of the point.
-- **The ladder is a stated convention, not a judgement call, and the order matters in one place a
-  future session will meet.** `no_detector_for_type` outranks `entity_fragmented`, so a fragmented
+- **The ladder is a stated convention, not a judgement call, and the order matters in one place that
+  will come up.** `no_detector_for_type` outranks `entity_fragmented`, so a fragmented
   gold span of a type nothing covers is reported as the structural gap — the global fact is the more
   actionable one. `test_two_predictions_inside_one_gold_span_are_fragmentation_on_both_sides` had to
   give its corpus a covered `ORG` for that reason; the failure was the ladder working, not a bug.

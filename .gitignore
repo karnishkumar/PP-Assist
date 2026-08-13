@@ -48,7 +48,7 @@ data/study_qualitative/*
 !data/**/.gitkeep
 
 # --- Evaluation output (regenerable via `python -m eval.run_all`) ----------
-# The numbers live in the code and the committed corpus, not here; CLAUDE.md
+# The numbers live in the code and the committed corpus, not here; CHANGELOG.md
 # rule 3 requires every result to be regenerable from a clean checkout, so the
 # generated CSVs, figures and summary are output rather than source. The error
 # listings also contain the corpus's labelled values, which is a second reason

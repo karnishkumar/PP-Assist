@@ -11,7 +11,7 @@ What it deliberately does **not** do
 It does not generate themes, propose codes, summarise a transcript, or ship an
 example codebook. :func:`init_workspace` writes an **empty** codebook and a coding
 sheet whose code column is blank on every row -- the same discipline as the Enron
-annotation template (``CLAUDE.md`` §18), where machine suggestions are kept
+annotation template (``CHANGELOG.md`` §18), where machine suggestions are kept
 structurally separate from human ground truth. A theme in the output is a theme a
 researcher wrote down; there is no path by which this file can invent one, and
 :func:`analyse` on an empty workspace reports nothing rather than something.
@@ -314,7 +314,7 @@ def load_transcripts(directory: Path) -> list[TranscriptUnit]:
     """Read every ``.txt`` transcript in ``directory`` and segment it.
 
     Files are read in sorted name order so unit ids are stable across machines,
-    the same reason the Enron sampler enumerates paths sorted (``CLAUDE.md`` §18).
+    the same reason the Enron sampler enumerates paths sorted (``CHANGELOG.md`` §18).
 
     Parameters
     ----------
@@ -408,7 +408,7 @@ def load_codings(path: Path, codebook: Codebook) -> list[Coding]:
     ValueError
         If a row names a code the codebook does not define. A typo must not become
         a theme, the same reason ``load_annotated`` re-checks a human's span
-        offsets against the text instead of trusting them (``CLAUDE.md`` §18).
+        offsets against the text instead of trusting them (``CHANGELOG.md`` §18).
     """
     if not path.is_file():
         return []

@@ -44,7 +44,7 @@ reproducibility:
   every run by design. It is the human report; the CSVs are the data.
 - **Latency** is wall-clock and moves by a few tenths between runs. It appears in
   the summary's headline, marked approximate, and in no CSV. This matches how
-  ``CLAUDE.md`` §11 treats the pipeline timings.
+  ``CHANGELOG.md`` §11 treats the pipeline timings.
 - The optional ``--judge`` arm calls a real model, and no provider promises
   byte-identical output. A summary with judge scores is a record of one run and
   says so on its face.

@@ -3,7 +3,7 @@
 This is the wiring layer that :mod:`ppassist.data_gen.enron_loader` deliberately
 does not contain: it is allowed to import :mod:`ppassist.detection`, so it is
 where the detector-backed candidate pre-fill lives. The loader stays free of any
-dependency on the detector under evaluation (``CLAUDE.md`` §2).
+dependency on the detector under evaluation (``CHANGELOG.md`` §2).
 
 Run from the repository root.
 

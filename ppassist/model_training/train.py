@@ -67,7 +67,7 @@ class TrainConfig:
     recorded in the run's ``train_config.json`` beside the saved model, so a
     checkpoint carries the configuration that produced it. The defaults are a
     deliberately modest **short run** sized to finish on a CPU in a few minutes
-    (they reproduce the metrics in ``CLAUDE.md`` §17); raise ``epochs`` and
+    (they reproduce the metrics in ``CHANGELOG.md`` §17); raise ``epochs`` and
     ``train_size`` on faster hardware.
 
     Attributes

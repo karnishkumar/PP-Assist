@@ -1,6 +1,6 @@
 """Paired within-subject statistics for the usability study, with honest small-sample limits.
 
-The study instrument (``CLAUDE.md`` §15) records one row per task, each stamped
+The study instrument (``CHANGELOG.md`` §15) records one row per task, each stamped
 with the arm it ran under. Every participant can meet both arms, so the design is
 **within-subjects** and the comparison that answers "did protection change what
 people did" is a *paired* one: each participant is their own control, and the unit
@@ -141,7 +141,7 @@ MEASURES: tuple[Measure, ...] = (
         label="query revisions",
         column="edit_count",
         units="revisions per task",
-        note="a revision is a distinct analysed query after the first; see CLAUDE.md §15",
+        note="a revision is a distinct analysed query after the first; see CHANGELOG.md §15",
     ),
     Measure(
         key="time",
